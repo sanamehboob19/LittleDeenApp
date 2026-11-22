@@ -67,11 +67,43 @@ class ChildNameActivity : BaseActivity<ActivityChildNameBinding>(
         initPermissionHelper()
         updateAudioToggleIcon()
         setupAvatarList()
+        loadExistingChildData() // 👈 🎯 Pre-fill saved name and avatar
         setupClickListeners()
 
-        // 🎯 If editing from settings, update button text to "Save"
+        // If editing from settings, update button text to "Save"
         if (!preferenceHelper.isFirstLaunch) {
             binding.btnContinue.text = "Save Changes"
+        }
+    }
+
+    // ==========================================
+    // 🎯 PRE-FILL SAVED NAME & AVATAR FROM PREFERENCES
+    // ==========================================
+    private fun loadExistingChildData() {
+        // 1. Pre-fill Saved Name
+        val savedName = preferenceHelper.childName
+        if (!savedName.isNullOrBlank() && savedName != getString(R.string.default_child_name)) {
+            binding.etChildName.setText(savedName)
+            // Position cursor at the end of the text
+            binding.etChildName.setSelection(savedName.length)
+        }
+
+        // 2. Pre-fill Custom Photo OR Selected Avatar
+        val savedCustomUri = preferenceHelper.customAvatarUri
+        val savedAvatarRes = preferenceHelper.childAvatarRes
+
+        if (!savedCustomUri.isNullOrEmpty()) {
+            customPhotoUri = Uri.parse(savedCustomUri)
+            Glide.with(this)
+                .load(customPhotoUri)
+                .circleCrop()
+                .placeholder(R.drawable.avatar_boy_1)
+                .error(R.drawable.avatar_boy_1)
+                .into(binding.ivHeroAvatar)
+        } else if (savedAvatarRes != 0) {
+            binding.ivHeroAvatar.setImageResource(savedAvatarRes)
+            // Notify adapter to highlight the currently saved avatar
+            avatarAdapter.setSelectedAvatar(savedAvatarRes)
         }
     }
 
@@ -83,22 +115,26 @@ class ChildNameActivity : BaseActivity<ActivityChildNameBinding>(
 
         preferenceHelper.childName = finalName
 
+        // Save Image (Custom photo has priority over preset avatars)
         if (customPhotoUri != null) {
             preferenceHelper.customAvatarUri = customPhotoUri.toString()
             preferenceHelper.childAvatarRes = 0
         } else {
-            preferenceHelper.customAvatarUri = null
-            preferenceHelper.childAvatarRes = avatarAdapter.getSelectedAvatar()
+            val selectedRes = avatarAdapter.getSelectedAvatar()
+            if (selectedRes != 0) {
+                preferenceHelper.customAvatarUri = null
+                preferenceHelper.childAvatarRes = selectedRes
+            }
         }
 
         voiceAssistant.stop()
 
-        // 🎯 Check mode: Onboarding vs Settings Edit
+        // Check mode: Onboarding vs Settings Edit
         if (preferenceHelper.isFirstLaunch) {
             navigateToAgeSelection()
         } else {
             showToast("Child profile updated!")
-            finish() // 👈 Returns straight back to ParentsSettingsActivity!
+            finish() // Returns straight back to ParentsSettingsActivity!
         }
     }
 
@@ -133,8 +169,12 @@ class ChildNameActivity : BaseActivity<ActivityChildNameBinding>(
             R.drawable.avatar_girl_4
         )
 
-        avatarAdapter = AvatarAdapter(avatars) { selectedDrawableRes ->
-            customPhotoUri = null
+        val currentSavedAvatar = preferenceHelper.childAvatarRes.let {
+            if (it != 0) it else R.drawable.avatar_boy_1
+        }
+
+        avatarAdapter = AvatarAdapter(avatars, currentSavedAvatar) { selectedDrawableRes ->
+            customPhotoUri = null // Reset custom photo if user chooses an avatar
             binding.ivHeroAvatar.setImageResource(selectedDrawableRes)
         }
 
@@ -162,7 +202,7 @@ class ChildNameActivity : BaseActivity<ActivityChildNameBinding>(
             cameraPermissionHelper.checkAndRequestPermissions(Manifest.permission.CAMERA)
         }
 
-        // Continue Button
+        // Continue / Save Changes Button
         binding.btnContinue.setOnSafeClickListener {
             saveChildDataAndProceed()
         }
@@ -181,7 +221,6 @@ class ChildNameActivity : BaseActivity<ActivityChildNameBinding>(
 
         cropImageLauncher.launch(CropImageContractOptions(uri = null, cropImageOptions = cropOptions))
     }
-
 
     private fun updateAudioToggleIcon() {
         val iconRes = if (preferenceHelper.isTtsEnabled) {
@@ -208,7 +247,6 @@ class ChildNameActivity : BaseActivity<ActivityChildNameBinding>(
         super.onDestroy()
     }
 }
-
 
 
 

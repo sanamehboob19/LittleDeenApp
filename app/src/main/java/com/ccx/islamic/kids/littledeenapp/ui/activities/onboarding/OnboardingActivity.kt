@@ -22,6 +22,8 @@ import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 
+
+
 @AndroidEntryPoint
 class OnboardingActivity : BaseActivity<ActivityOnboardingBinding>(
     ActivityOnboardingBinding::inflate
@@ -98,9 +100,13 @@ class OnboardingActivity : BaseActivity<ActivityOnboardingBinding>(
                 super.onPageSelected(position)
 
                 val isLastPage = position == slides.size - 1
-                binding.btnAction.text = getString(
-                    if (isLastPage) R.string.btn_get_started else R.string.btn_next
-                )
+
+                // 🎯 Dynamically update button label based on First Launch vs Settings Review
+                binding.btnAction.text = when {
+                    !isLastPage -> getString(R.string.btn_next)
+                    preferenceHelper.isFirstLaunch -> getString(R.string.btn_get_started)
+                    else -> "Done ✓" // When opened from Settings
+                }
 
                 speakCurrentSlide()
             }
@@ -130,14 +136,32 @@ class OnboardingActivity : BaseActivity<ActivityOnboardingBinding>(
         binding.btnAction.setOnSafeClickListener {
             val current = binding.viewPagerOnboarding.currentItem
             if (current < slides.size - 1) {
+                // Move to next slide
                 binding.viewPagerOnboarding.currentItem = current + 1
             } else {
-                navigateToChildSetup()
+                // 🎯 Handle exit behavior
+                handleOnboardingCompletion()
             }
         }
     }
 
-    // 🎯 Gentle, continuous heartbeat animation on the Next button
+    // 🎯 Decides whether to continue setup or return back to Settings
+    private fun handleOnboardingCompletion() {
+        buttonPulseAnimatorSet?.cancel()
+        voiceAssistant.stop()
+
+        if (preferenceHelper.isFirstLaunch) {
+            // First time setup -> Go to Child Name setup
+            startActivity(Intent(this, ChildNameActivity::class.java))
+            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+            finish()
+        } else {
+            // Opened from Settings -> Return straight back to ParentsSettingsActivity!
+            finish()
+            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+        }
+    }
+
     private fun startContinuousButtonPulse() {
         val scaleX = ObjectAnimator.ofFloat(binding.btnAction, "scaleX", 1.0f, 1.05f).apply {
             duration = 900
@@ -166,14 +190,6 @@ class OnboardingActivity : BaseActivity<ActivityOnboardingBinding>(
             R.drawable.ic_volume_off
         }
         binding.ivAudioToggle.setImageResource(iconRes)
-    }
-
-    private fun navigateToChildSetup() {
-        buttonPulseAnimatorSet?.cancel()
-        voiceAssistant.stop()
-        startActivity(Intent(this, ChildNameActivity::class.java))
-        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
-        finish()
     }
 
     override fun onPause() {

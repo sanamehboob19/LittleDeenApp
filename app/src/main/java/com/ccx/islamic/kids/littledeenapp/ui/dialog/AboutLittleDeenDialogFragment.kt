@@ -14,6 +14,7 @@ import androidx.fragment.app.DialogFragment
 import com.ccx.islamic.kids.littledeenapp.data.ThemeManager
 import com.ccx.islamic.kids.littledeenapp.databinding.DialogAboutLittleDeenBinding
 import com.ccx.islamic.kids.littledeenapp.extension.setOnSafeClickListener
+import com.ccx.islamic.kids.littledeenapp.util.AppConstants
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -79,8 +80,9 @@ class AboutLittleDeenDialogFragment : DialogFragment() {
         }
 
         // Email 1: CodeCraftX
+        // Email 1: CodeCraftX
         binding.btnEmailCodecraft.setOnSafeClickListener {
-            openEmail("codecraftx@gmail.com", "Little Deen App Feedback")
+            openEmail(AppConstants.DEVELOPER_SUPPORT_EMAIL, "Little Deen App Feedback")
         }
 
         // Email 2: CircleUp

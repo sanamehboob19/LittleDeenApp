@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:cardBackgroundColor="@android:color/white"
+    app:cardCornerRadius="@dimen/_24sdp"
+    app:cardElevation="@dimen/_10sdp"
+    app:strokeColor="@color/color_border"
+    app:strokeWidth="@dimen/_1sdp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/_18sdp"
+        android:paddingTop="@dimen/_20sdp"
+        android:paddingBottom="@dimen/_16sdp">
+
+        <!-- Glowing Star Mascot Header -->
+        <FrameLayout
+            android:id="@+id/flStarBadgeContainer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content">
+
+            <!-- Soft Outer Glow Circle -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="@dimen/_64sdp"
+                android:layout_height="@dimen/_64sdp"
+                android:layout_gravity="center"
+                app:cardBackgroundColor="#FFF8E1"
+                app:cardCornerRadius="@dimen/_32sdp"
+                app:cardElevation="0dp"
+                app:strokeColor="#FFE082"
+                app:strokeWidth="@dimen/_1sdp" />
+
+            <!-- Inner Star Icon -->
+            <TextView
+                android:id="@+id/tvMascotStar"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="⭐"
+                android:textSize="@dimen/_32ssp" />
+        </FrameLayout>
+
+        <!-- Title -->
+        <TextView
+            android:id="@+id/tvRateTitle"
+            style="@style/TextAppearance.LittleDeen.H2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:gravity="center"
+            android:text="Enjoying Little Deen?"
+            android:textColor="@color/color_text_primary"
+            android:textSize="@dimen/_16ssp" />
+
+        <!-- Subtitle -->
+        <TextView
+            style="@style/TextAppearance.LittleDeen.P5"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_4sdp"
+            android:gravity="center"
+            android:lineSpacingExtra="@dimen/_2sdp"
+            android:text="Your 5-star review helps more Muslim families discover a safe, halal, and educational digital home for their children."
+            android:textColor="@color/color_text_secondary"
+            android:textSize="@dimen/_10ssp" />
+
+        <!-- ============================================== -->
+        <!-- INTERACTIVE 5-STAR ROW                         -->
+        <!-- ============================================== -->
+        <LinearLayout
+            android:id="@+id/layoutStarsRow"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_14sdp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <!-- Star 1 -->
+            <TextView
+                android:id="@+id/btnStar1"
+                android:layout_width="@dimen/_36sdp"
+                android:layout_height="@dimen/_36sdp"
+                android:gravity="center"
+                android:text="★"
+                android:textColor="#FFD600"
+                android:textSize="@dimen/_24ssp" />
+
+            <!-- Star 2 -->
+            <TextView
+                android:id="@+id/btnStar2"
+                android:layout_width="@dimen/_36sdp"
+                android:layout_height="@dimen/_36sdp"
+                android:gravity="center"
+                android:text="★"
+                android:textColor="#FFD600"
+                android:textSize="@dimen/_24ssp" />
+
+            <!-- Star 3 -->
+            <TextView
+                android:id="@+id/btnStar3"
+                android:layout_width="@dimen/_36sdp"
+                android:layout_height="@dimen/_36sdp"
+                android:gravity="center"
+                android:text="★"
+                android:textColor="#FFD600"
+                android:textSize="@dimen/_24ssp" />
+
+            <!-- Star 4 -->
+            <TextView
+                android:id="@+id/btnStar4"
+                android:layout_width="@dimen/_36sdp"
+                android:layout_height="@dimen/_36sdp"
+                android:gravity="center"
+                android:text="★"
+                android:textColor="#FFD600"
+                android:textSize="@dimen/_24ssp" />
+
+            <!-- Star 5 -->
+            <TextView
+                android:id="@+id/btnStar5"
+                android:layout_width="@dimen/_36sdp"
+                android:layout_height="@dimen/_36sdp"
+                android:gravity="center"
+                android:text="★"
+                android:textColor="#FFD600"
+                android:textSize="@dimen/_24ssp" />
+        </LinearLayout>
+
+        <!-- Dynamic Reaction Text -->
+        <TextView
+            android:id="@+id/tvReactionText"
+            style="@style/TextAppearance.LittleDeen.H4"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_4sdp"
+            android:textColor="#FF9800"
+            android:textSize="@dimen/_11ssp"
+            tools:text="Alhamdulillah! You made our day! 🌟" />
+
+        <!-- Submit Button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSubmitRating"
+            style="@style/TextAppearance.LittleDeen.H4"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_46sdp"
+            android:layout_marginTop="@dimen/_14sdp"
+            android:backgroundTint="@color/color_primary"
+            android:text="Rate on Google Play ⭐"
+            android:textAllCaps="false"
+            android:textColor="@android:color/white"
+            android:textSize="@dimen/_12ssp"
+            app:cornerRadius="@dimen/_23sdp"
+            app:elevation="@dimen/_2sdp" />
+
+        <!-- Maybe Later Text Button -->
+        <TextView
+            android:id="@+id/btnMaybeLater"
+            style="@style/TextAppearance.LittleDeen.P5"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:paddingHorizontal="@dimen/_12sdp"
+            android:paddingVertical="@dimen/_4sdp"
+            android:text="Maybe Later"
+            android:textColor="@color/color_text_tertiary"
+            android:textSize="@dimen/_11ssp" />
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

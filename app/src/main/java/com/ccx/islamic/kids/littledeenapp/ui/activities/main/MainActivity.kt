@@ -39,14 +39,19 @@ import com.ccx.islamic.kids.littledeenapp.util.VoiceAssistant
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-
-
-
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.ActivityCompat
+import com.ccx.islamic.kids.littledeenapp.ui.dialog.RateUsDialogFragment
+import com.ccx.islamic.kids.littledeenapp.util.ReminderNotificationHelper
 
 
 @AndroidEntryPoint
 class MainActivity : BaseActivity<ActivityMainBinding>(
-    ActivityMainBinding::inflate) {
+    ActivityMainBinding::inflate
+) {
 
     @Inject
     lateinit var preferenceHelper: PreferenceHelper
@@ -77,34 +82,53 @@ class MainActivity : BaseActivity<ActivityMainBinding>(
         setupBackPressHandling()
         startContinuousVideoAnimation()
 
-        // 🎯 Check and show Streak Dialog on app launch
-//        checkAndShowStreakDialog()
+        // 🎯 Check and request notification permission, then show welcome notification
+        checkAndRequestNotificationPermission()
     }
 
-//    private fun checkAndShowStreakDialog() {
-//        lifecycleScope.launch {
-//            val streakData = streakDao.getStreakSync()
-//            val currentStreak = if (streakData != null && streakData.currentStreak > 0) {
-//                streakData.currentStreak
-//            } else {
-//                1 // Default starting streak
-//            }
-//
-////            val streakDialog = StreakPopupDialogFragment.newInstance(days = currentStreak)
-////            streakDialog.show(supportFragmentManager, StreakPopupDialogFragment.TAG)
-///
-//    }
+    private fun checkAndRequestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+                // Permission already granted, trigger welcome notification if first time
+                ReminderNotificationHelper.showWelcomeNotificationIfFirstTime(this, preferenceHelper)
+            } else {
+                ActivityCompat.requestPermissions(
+                    this,
+                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                    101
+                )
+            }
+        } else {
+            // Android 12 or lower doesn't require runtime permission
+            ReminderNotificationHelper.showWelcomeNotificationIfFirstTime(this, preferenceHelper)
+        }
+    }
+
+    // Handle user response to the permission popup
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 101) {
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                // User just clicked Allow! Fire welcome notification immediately
+                ReminderNotificationHelper.showWelcomeNotificationIfFirstTime(this, preferenceHelper)
+            }
+        }
+    }
 
     override fun onResume() {
         super.onResume()
-        // 🎯 1. Re-apply theme styling to MainActivity views (title, buttons, bottom nav)
+        // 🎯 1. Re-apply theme styling to MainActivity views
         applyThemeStyling()
 
         // 🎯 2. Refresh child profile avatar & music icon
         loadChildAvatar()
         updateMusicIcon()
 
-        // 🎯 3. Refresh ViewPager2 fragments so HomeFragment, DuasFragment, etc. re-tint immediately
+        // 🎯 3. Refresh ViewPager2 fragments so fragments re-tint immediately
         binding.viewPagerMain.adapter?.notifyDataSetChanged()
     }
 
@@ -131,7 +155,8 @@ class MainActivity : BaseActivity<ActivityMainBinding>(
         binding.cardSettings.strokeColor = theme.lightColor
         binding.cardMusicToggle.strokeColor = theme.lightColor
 
-        updateBottomNavSelection(0)
+        // 🎯 FIX: Preserve the actual current tab position instead of resetting to 0 (Home)
+        updateBottomNavSelection(binding.viewPagerMain.currentItem)
     }
 
     private fun setupViewPager() {
@@ -152,6 +177,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>(
     private fun setupBottomNavClicks() {
         binding.tabHome.setOnSafeClickListener { binding.viewPagerMain.currentItem = 0 }
         binding.tabStories.setOnSafeClickListener { binding.viewPagerMain.currentItem = 1 }
+
         // 🎯 Tapping the Videos tab counts toward the daily streak!
         binding.btnCenterVideos.setOnSafeClickListener {
             binding.viewPagerMain.currentItem = 2
@@ -218,18 +244,6 @@ class MainActivity : BaseActivity<ActivityMainBinding>(
         binding.ivMusicToggle.setImageResource(iconRes)
     }
 
-    private fun setupBackPressHandling() {
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                if (binding.viewPagerMain.currentItem != 0) {
-                    binding.viewPagerMain.currentItem = 0
-                } else {
-                    showExitDialog()
-                }
-            }
-        })
-    }
-
     private fun showExitDialog() {
         val exitDialog = ExitAppDialogFragment.newInstance {
             finishAffinity()
@@ -290,8 +304,80 @@ class MainActivity : BaseActivity<ActivityMainBinding>(
                 1 -> LearningFragment()
                 2 -> VideosFragment()
                 3 -> DuasFragment()
-                else -> GamesFragment()
+                4 -> GamesFragment()
+                else -> Fragment()
             }
         }
     }
+
+
+
+    private fun setupBackPressHandling() {
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                // If user is inside a tab other than Home (position 0), go back to Home first
+                if (binding.viewPagerMain.currentItem != 0) {
+                    binding.viewPagerMain.currentItem = 0
+                } else {
+                    // Handle intelligent 3-stage exit behavior from Home tab
+                    handleSmartExitFlow()
+                }
+            }
+        })
+    }
+
+    // 🎯 3-Stage Smart Exit Flow (Minimize with Notif -> Rate Us -> Exit Dialog)
+    private fun handleSmartExitFlow() {
+        val exitCount = preferenceHelper.getInt("key_app_exit_count", 0)
+        preferenceHelper.putInt("key_app_exit_count", exitCount + 1)
+
+        when (exitCount % 3) {
+            0 -> {
+                // 1st Time: Minimize app to background & send a gentle notification to reopen
+                sendBackgroundReturnNotification()
+                moveTaskToBack(true)
+            }
+            1 -> {
+                // 2nd Time: Show the Rate Us Dialog
+                val rateDialog = RateUsDialogFragment.newInstance(isFromSettings = false)
+                rateDialog.show(supportFragmentManager, RateUsDialogFragment.TAG)
+            }
+            else -> {
+                // 3rd Time Onward: Show the standard Exit confirmation dialog
+                showExitDialog()
+            }
+        }
+    }
+
+    // 🔔 Sends a friendly notification when minimized on the 1st back press
+    private fun sendBackgroundReturnNotification() {
+        val appName = getString(R.string.app_name)
+        val channelId = ReminderNotificationHelper.CHANNEL_ID
+        ReminderNotificationHelper.createNotificationChannel(this)
+
+        val intent = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val pendingIntent = android.app.PendingIntent.getActivity(
+            this,
+            1004,
+            intent,
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val notification = androidx.core.app.NotificationCompat.Builder(this, channelId)
+            .setSmallIcon(R.drawable.app_icon_small)
+            .setContentTitle("Come back soon! 🌟")
+            .setContentText("Tap here to jump right back into $appName and continue learning!")
+            .setStyle(androidx.core.app.NotificationCompat.BigTextStyle().bigText("Tap here to jump right back into $appName and continue learning!"))
+            .setPriority(androidx.core.app.NotificationCompat.PRIORITY_DEFAULT)
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .build()
+
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        manager.notify(1004, notification)
+    }
+
+
 }

@@ -22,7 +22,8 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class ParentGateDialogFragment : BaseDialogFragment<DialogParentGateBinding>(
     DialogParentGateBinding::inflate
-) {
+)
+{
 
     @Inject
     lateinit var themeManager: ThemeManager
@@ -66,15 +67,21 @@ class ParentGateDialogFragment : BaseDialogFragment<DialogParentGateBinding>(
     }
 
     /**
-     * Generates a 2-digit addition problem requiring mental carrying
-     * (e.g. 48 + 37 = 85), stopping kids below 12 years old.
-     */
-    /**
-     * Generates a 2-digit addition challenge where the sum never exceeds 50.
+     * Generates an addition challenge where:
+     * 1. Both random numbers are strictly EVEN numbers.
+     * 2. Their sum never exceeds 30.
      */
     private fun generateDifficultChallenge() {
-        val num1 = (12..32).random()
-        val num2 = (8..(50 - num1)).random()
+        // 1. Pick a random even number between 6 and 20
+        val evenNumbersForNum1 = (6..20 step 2).toList()
+        val num1 = evenNumbersForNum1.random()
+
+        // 2. Pick a second even number such that (num1 + num2 <= 30)
+        // Since 30 is even and num1 is even, (30 - num1) is always even
+        val maxNum2 = 30 - num1
+        val evenNumbersForNum2 = (4..maxNum2 step 2).toList()
+        val num2 = evenNumbersForNum2.random()
+
         correctAnswer = num1 + num2
 
         binding.tvMathEquation.text = "$num1 + $num2 = ?"

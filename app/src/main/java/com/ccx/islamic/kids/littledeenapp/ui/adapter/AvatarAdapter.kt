@@ -10,12 +10,18 @@ import com.ccx.islamic.kids.littledeenapp.databinding.ItemAvatarChoiceBinding
 import com.ccx.islamic.kids.littledeenapp.extension.gone
 import com.ccx.islamic.kids.littledeenapp.extension.visible
 
+
+
 class AvatarAdapter(
     private val avatarList: List<Int>,
-    private var selectedPosition: Int = 0,
+    initialAvatarRes: Int = avatarList.firstOrNull() ?: 0,
     private val onAvatarSelected: (Int) -> Unit
-) : RecyclerView.Adapter<AvatarAdapter.AvatarViewHolder>()
-{
+) : RecyclerView.Adapter<AvatarAdapter.AvatarViewHolder>() {
+
+    // 🎯 Initialize with the index of the saved avatar
+    private var selectedPosition: Int = avatarList.indexOf(initialAvatarRes).let {
+        if (it != -1) it else 0
+    }
 
     inner class AvatarViewHolder(val binding: ItemAvatarChoiceBinding) :
         RecyclerView.ViewHolder(binding.root)
@@ -46,9 +52,10 @@ class AvatarAdapter(
             }
 
             root.setOnClickListener {
-                if (selectedPosition != holder.adapterPosition) {
+                val currentPos = holder.bindingAdapterPosition
+                if (currentPos != RecyclerView.NO_POSITION && selectedPosition != currentPos) {
                     val prevPos = selectedPosition
-                    selectedPosition = holder.adapterPosition
+                    selectedPosition = currentPos
                     notifyItemChanged(prevPos)
                     notifyItemChanged(selectedPosition)
                     onAvatarSelected(avatarRes)
@@ -57,7 +64,18 @@ class AvatarAdapter(
         }
     }
 
-    fun getSelectedAvatar(): Int = avatarList[selectedPosition]
+    // 🎯 Fixed: uses avatarList (instead of unresolved 'avatars')
+    fun setSelectedAvatar(resId: Int) {
+        val index = avatarList.indexOf(resId)
+        if (index != -1 && index != selectedPosition) {
+            val oldIndex = selectedPosition
+            selectedPosition = index
+            notifyItemChanged(oldIndex)
+            notifyItemChanged(selectedPosition)
+        }
+    }
+
+    fun getSelectedAvatar(): Int = avatarList.getOrElse(selectedPosition) { avatarList[0] }
 
     override fun getItemCount(): Int = avatarList.size
 }

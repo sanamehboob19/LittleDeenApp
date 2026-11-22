@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Little Deen App</string>
+    <string name="app_name">DeenTube Kids</string>
 
     <string name="splash_sub_title">Learn  •  Pray  •  Grow</string>
     <string name="splash_tagline_heading">Islamic Learning App\nfor Kids</string>
@@ -9,7 +9,6 @@
     <string name="splash_welcome_greeting">Assalamu Alaikum!</string>
     <string name="splash_welcome_title">Welcome to Little Deen</string>
     <string name="tts_splash_welcome">Assalamu Alaikum! Welcome to Little Deen.</string>
-
 
 
     <!-- Onboarding Slide 1: Real Internet Problem & Safe Walled Garden -->

@@ -22,6 +22,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 
+import com.ccx.islamic.kids.littledeenapp.ui.dialog.FullScreenLoadingDialogFragment
 
 
 @AndroidEntryPoint
@@ -58,15 +59,11 @@ class AudioPreferencesActivity : BaseActivity<ActivityAudioPreferencesBinding>(
         }
     }
 
-    /**
-     * Dynamically styles all views with the child's chosen theme from the previous screen
-     */
     private fun applyActiveThemeStyling() {
         val theme = themeManager.getSelectedTheme()
         val primaryColor = theme.primaryColor
         val lightColor = theme.lightColor
 
-        // Title and Buttons
         binding.tvTitle.setTextColor(primaryColor)
         binding.btnLetsExplore.backgroundTintList = ColorStateList.valueOf(primaryColor)
 
@@ -74,7 +71,6 @@ class AudioPreferencesActivity : BaseActivity<ActivityAudioPreferencesBinding>(
         binding.btnTestVoice.strokeColor = ColorStateList.valueOf(primaryColor)
         binding.btnTestVoice.backgroundTintList = ColorStateList.valueOf(lightColor)
 
-        // Tint SeekBars
         val primaryTint = ColorStateList.valueOf(primaryColor)
         binding.sbSpeed.progressTintList = primaryTint
         binding.sbSpeed.thumbTintList = primaryTint
@@ -85,16 +81,11 @@ class AudioPreferencesActivity : BaseActivity<ActivityAudioPreferencesBinding>(
         binding.sbVolume.progressTintList = primaryTint
         binding.sbVolume.thumbTintList = primaryTint
 
-        // Tint iOS-style MaterialSwitches
         styleIosSwitch(binding.switchTts, primaryColor)
         styleIosSwitch(binding.switchBgMusic, primaryColor)
         styleIosSwitch(binding.switchSoundFx, primaryColor)
     }
 
-    /**
-     * Styles MaterialSwitch into an iOS-style rounded toggle
-     * (White thumb + theme color track when active, soft grey track when inactive)
-     */
     private fun styleIosSwitch(switchView: MaterialSwitch, activeColor: Int) {
         val trackColors = ColorStateList(
             arrayOf(
@@ -103,7 +94,7 @@ class AudioPreferencesActivity : BaseActivity<ActivityAudioPreferencesBinding>(
             ),
             intArrayOf(
                 activeColor,
-                Color.parseColor("#E0E0E0") // Inactive gray track
+                Color.parseColor("#E0E0E0")
             )
         )
 
@@ -133,13 +124,11 @@ class AudioPreferencesActivity : BaseActivity<ActivityAudioPreferencesBinding>(
     }
 
     private fun setupListeners() {
-        // Switches
         binding.switchTts.setOnCheckedChangeListener { _, isChecked ->
             preferenceHelper.isTtsEnabled = isChecked
             if (!isChecked) voiceAssistant.stop()
         }
 
-        // Background Music Switch
         binding.switchBgMusic.setOnCheckedChangeListener { _, isChecked ->
             musicManager.setMusicEnabled(isChecked)
         }
@@ -148,7 +137,6 @@ class AudioPreferencesActivity : BaseActivity<ActivityAudioPreferencesBinding>(
             preferenceHelper.isSoundFxEnabled = isChecked
         }
 
-        // Live Voice Speed slider (maps 0..100 to 0.5f..1.5f)
         binding.sbSpeed.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
                 val rate = 0.5f + (progress / 100f)
@@ -159,7 +147,6 @@ class AudioPreferencesActivity : BaseActivity<ActivityAudioPreferencesBinding>(
             override fun onStopTrackingTouch(sb: SeekBar?) {}
         })
 
-        // Live Voice Pitch slider (maps 0..100 to 0.7f..1.7f)
         binding.sbPitch.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
                 val pitch = 0.7f + (progress / 100f)
@@ -170,43 +157,35 @@ class AudioPreferencesActivity : BaseActivity<ActivityAudioPreferencesBinding>(
             override fun onStopTrackingTouch(sb: SeekBar?) {}
         })
 
-        // Volume slider
-        // Volume slider listener
         binding.sbVolume.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
                 preferenceHelper.appVolume = progress
-                musicManager.updateVolume(progress) // Updates music volume live!
+                musicManager.updateVolume(progress)
             }
             override fun onStartTrackingTouch(sb: SeekBar?) {}
             override fun onStopTrackingTouch(sb: SeekBar?) {}
         })
 
-        // Test Voice button
         binding.btnTestVoice.setOnSafeClickListener {
             voiceAssistant.speak(getString(R.string.tts_sample_test))
         }
 
-        // Finish Onboarding & Let's Explore!
+        // 🎯 Finish Onboarding & Let's Explore!
         binding.btnLetsExplore.setOnSafeClickListener {
             voiceAssistant.stop()
 
             if (preferenceHelper.isFirstLaunch) {
+                // 1. Mark first launch as false so it never triggers setup again
                 preferenceHelper.isFirstLaunch = false
-                navigateToHomeScreen()
+
+                // 2. 🎯 SHOW FULL SCREEN LOADING DIALOG ON FIRST TIME SETUP ONLY
+                val loadingDialog = FullScreenLoadingDialogFragment.newInstance()
+                loadingDialog.show(supportFragmentManager, FullScreenLoadingDialogFragment.TAG)
             } else {
                 showToast("Audio settings updated!")
-                finish() // 👈 Returns straight back to Settings!
+                finish() // Returns straight back to Settings if edited from settings!
             }
         }
-    }
-
-    private fun navigateToHomeScreen() {
-        val intent = Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-        }
-        startActivity(intent)
-        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
-        finish()
     }
 
     override fun onPause() {
@@ -219,6 +198,3 @@ class AudioPreferencesActivity : BaseActivity<ActivityAudioPreferencesBinding>(
         super.onDestroy()
     }
 }
-
-
-

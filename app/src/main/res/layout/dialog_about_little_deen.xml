@@ -44,7 +44,7 @@
             style="@style/TextAppearance.LittleDeen.H3"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="About Little Deen"
+            android:text="About App"
             android:textColor="@color/color_primary"
             android:textSize="@dimen/_16ssp"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -115,7 +115,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/_6sdp"
-                            android:text="Little Deen"
+                            android:text="@string/app_name"
                             android:textColor="@color/white"
                             android:textSize="@dimen/_20ssp" />
 
@@ -394,6 +394,7 @@
                     android:padding="@dimen/_14sdp">
 
                     <LinearLayout
+                        android:visibility="gone"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
@@ -433,13 +434,14 @@
                                 style="@style/TextAppearance.LittleDeen.P5"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Sana Mehboob "
+                                android:text="Sana Sippra "
                                 android:textColor="@color/color_primary"
                                 android:textSize="@dimen/_9ssp" />
                         </LinearLayout>
                     </LinearLayout>
 
                     <TextView
+                        android:visibility="gone"
                         style="@style/TextAppearance.LittleDeen.P5"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -451,6 +453,7 @@
 
                     <!-- Quote -->
                     <TextView
+                        android:visibility="gone"
                         style="@style/TextAppearance.LittleDeen.H5"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -460,6 +463,7 @@
                         android:textSize="@dimen/_10ssp" />
 
                     <View
+                        android:visibility="gone"
                         android:layout_width="match_parent"
                         android:layout_height="@dimen/_1sdp"
                         android:layout_marginVertical="@dimen/_10sdp"
@@ -651,7 +655,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_16sdp"
                 android:gravity="center"
-                android:text="Little Deen App • Version 1.0 • Made with ❤️ for Muslim Families"
+                android:text="Little Deen App  • Made with ❤️ for Muslim Families"
                 android:textColor="@color/color_text_tertiary"
                 android:textSize="@dimen/_9ssp" />
 

@@ -175,22 +175,10 @@ class VideosFragment :
         }
     }
 
+
     private fun loadAllVideos() {
         lifecycleScope.launch {
-            // 🎯 Show the gorgeous kids loading dialog when fetching data
-            val loadingDialog = FullScreenLoadingDialogFragment.newInstance()
-
-            // Only show if the dialog isn't already showing
-            if (isAdded && parentFragmentManager.findFragmentByTag(KidsLoadingDialogFragment.TAG) == null) {
-                loadingDialog.show(parentFragmentManager, KidsLoadingDialogFragment.TAG)
-            }
-
             videoRepository.searchVideos("").collect { allVideos ->
-                // 🎯 Dismiss the loading dialog once data arrives
-                if (loadingDialog.isAdded) {
-                    loadingDialog.dismiss()
-                }
-
                 renderVideoList(
                     videos = allVideos,
                     emptyIcon = "📺",
@@ -200,6 +188,32 @@ class VideosFragment :
             }
         }
     }
+
+//    private fun loadAllVideos() {
+//        lifecycleScope.launch {
+//            // 🎯 Show the gorgeous kids loading dialog when fetching data
+//            val loadingDialog = FullScreenLoadingDialogFragment.newInstance()
+//
+//            // Only show if the dialog isn't already showing
+//            if (isAdded && parentFragmentManager.findFragmentByTag(KidsLoadingDialogFragment.TAG) == null) {
+//                loadingDialog.show(parentFragmentManager, KidsLoadingDialogFragment.TAG)
+//            }
+//
+//            videoRepository.searchVideos("").collect { allVideos ->
+//                // 🎯 Dismiss the loading dialog once data arrives
+//                if (loadingDialog.isAdded) {
+//                    loadingDialog.dismiss()
+//                }
+//
+//                renderVideoList(
+//                    videos = allVideos,
+//                    emptyIcon = "📺",
+//                    emptyTitle = "No videos available",
+//                    emptySubtitle = "Check your connection and pull down to refresh!"
+//                )
+//            }
+//        }
+//    }
 
     private fun loadWatchHistory() {
         lifecycleScope.launch {
