@@ -9,6 +9,10 @@ plugins {
     alias(libs.plugins.kotlin.parcelize)
     id("com.google.devtools.ksp")
 
+    // Google Services & Firebase
+    alias(libs.plugins.google.gms.google.services)
+    alias(libs.plugins.google.firebase.crashlytics)
+
 }
 
 android {
@@ -23,19 +27,25 @@ android {
         applicationId = "com.ccx.islamic.kids.littledeenapp"
         minSdk = 24
         targetSdk = 37
-        versionCode = 2
-        versionName = "2.0"
+        versionCode = 4
+        versionName = "1.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
         release {
-            optimization {
-                enable = false
-            }
+            isMinifyEnabled = true
+            isShrinkResources = true
+
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
+
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -121,12 +131,19 @@ dependencies {
 
 
     // Image Cropper (Camera + Gallery)
-    implementation("com.vanniktech:android-image-cropper:4.6.0")
+    implementation("com.vanniktech:android-image-cropper:4.7.0")
     // animation
     implementation("com.daimajia.easing:library:2.4@aar")
     // Official Policy-Compliant YouTube Player (No API Key or copyright risk)
     // Updated for latest YouTube IFrame rules
-    implementation("com.pierfrancescosoffritti.androidyoutubeplayer:core:13.0.0")
+    implementation("com.pierfrancescosoffritti.androidyoutubeplayer:core:13.1.0")
+
+
+
+    implementation(libs.firebaseConfig)
+    implementation(libs.firebase.messaging)
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.crashlytics)
 
 
 

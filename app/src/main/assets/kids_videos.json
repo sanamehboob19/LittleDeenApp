@@ -4,11 +4,35 @@
     "categoryId": "cat_islamic"
   },
   {
+    "youtubeUrl": "https://www.youtube.com/watch?v=8oyh9dSx8Vc",
+    "categoryId": "cat_islamic"
+  },
+  {
+    "youtubeUrl": "https://www.youtube.com/watch?v=jOt9gSLXFv4",
+    "categoryId": "cat_islamic"
+  },
+  {
+    "youtubeUrl": "https://www.youtube.com/watch?v=KcjFsBMZeRo",
+    "categoryId": "cat_islamic"
+  },
+  {
+    "youtubeUrl": "https://www.youtube.com/watch?v=IMgZkKAMcLE",
+    "categoryId": "cat_islamic"
+  },
+  {
+    "youtubeUrl": "https://www.youtube.com/watch?v=r6xWIc69E2U",
+    "categoryId": "cat_islamic"
+  },
+  {
     "youtubeUrl": "https://www.youtube.com/watch?v=emZIozWLngM&list=RDemZIozWLngM&start_radio=1",
     "categoryId": "cat_islamic"
   },
   {
     "youtubeUrl": "https://youtu.be/-36bn1lOHpA?si=Y58xwlufCks8otWh",
+    "categoryId": "cat_islamic"
+  },
+  {
+    "youtubeUrl": "https://www.youtube.com/watch?v=zBi_NOoJyb4",
     "categoryId": "cat_islamic"
   },
   {
@@ -185,7 +209,10 @@
 
 
 
-
+  {
+    "youtubeUrl": "https://www.youtube.com/watch?v=kvG4V9PAA_Y",
+    "categoryId": "cat_learning"
+  },
   {
     "youtubeUrl": "https://www.youtube.com/watch?v=kIoD2MPKVrw&list=RDkIoD2MPKVrw&start_radio=1",
     "categoryId": "cat_learning"
@@ -653,6 +680,10 @@
   },
   {
     "youtubeUrl": "https://www.youtube.com/watch?v=Sunc68sollI&list=RDSunc68sollI&start_radio=1",
+    "categoryId": "cat_poems"
+  },
+  {
+    "youtubeUrl": "https://www.youtube.com/watch?v=mB5yq5PuCV8",
     "categoryId": "cat_poems"
   }
 

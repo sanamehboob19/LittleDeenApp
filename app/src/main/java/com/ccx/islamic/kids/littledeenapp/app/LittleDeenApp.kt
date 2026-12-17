@@ -7,6 +7,8 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.ccx.islamic.kids.littledeenapp.util.MusicManager
 import com.ccx.islamic.kids.littledeenapp.util.VoiceAssistant
+import com.google.firebase.FirebaseApp
+import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
@@ -29,6 +31,9 @@ class LittleDeenApp : Application() {
 
         // Seamless App-Wide Background Music Management
         setupProcessLifecycle()
+
+        FirebaseApp.initializeApp(this)
+        subscribeToUpdates()
     }
 
     private fun setupProcessLifecycle() {
@@ -44,6 +49,19 @@ class LittleDeenApp : Application() {
             }
         })
     }
+
+
+    private fun subscribeToUpdates() {
+        FirebaseMessaging.getInstance()
+            .subscribeToTopic("little_deen_updates")
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    // Successfully subscribed
+                }
+            }
+    }
+
+
 
     override fun onTerminate() {
         voiceAssistant.shutdown()

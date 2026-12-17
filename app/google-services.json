@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1067055503408",
+    "project_id": "deentube-kids",
+    "storage_bucket": "deentube-kids.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1067055503408:android:92fa71acd287ba3c7375f5",
+        "android_client_info": {
+          "package_name": "com.ccx.islamic.kids.littledeenapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBDeSgRVDAIyR1jqY3-zZ6xisB55LmzkFk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

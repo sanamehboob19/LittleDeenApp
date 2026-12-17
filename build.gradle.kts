@@ -19,5 +19,11 @@ plugins {
     alias(libs.plugins.kotlin.parcelize) apply false
     id("com.google.devtools.ksp") version "2.3.3" apply false
 
+    //---------
+    // Google Services & Firebase
+    //---------
+    alias(libs.plugins.google.gms.google.services) apply false
+    alias(libs.plugins.google.firebase.crashlytics) apply false
+
 
 }
